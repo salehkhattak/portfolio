@@ -1,32 +1,24 @@
 # =============================================================================
-# GitHub Action: Automatically Deploy Portfolio to Vercel
+# GitHub Action: Validate & Deploy Portfolio to Vercel
 # =============================================================================
-# Whenever you push changes to the "main" branch, this workflow will:
-#   1. Check out your repository files
-#   2. Prepare index.html from your portfolio HTML file
-#   3. Install the Vercel CLI
-#   4. Pull your Vercel project settings, build, and deploy to production
+# Note: Your repository is connected to Vercel's GitHub integration, which
+# automatically deploys index.html to production on every push to "main".
 #
-# SETUP REQUIRED (One-time in your GitHub Repository):
-# Go to GitHub -> Your Repo -> Settings -> Secrets and variables -> Actions
-# and add these 3 Repository Secrets:
-#   - VERCEL_TOKEN      (from Vercel -> Account Settings -> Tokens)
-#   - VERCEL_ORG_ID     (from .vercel/project.json after running `vercel link`)
-#   - VERCEL_PROJECT_ID (from .vercel/project.json after running `vercel link`)
+# This workflow validates index.html on every push, and optionally deploys via
+# the Vercel CLI if VERCEL_TOKEN, VERCEL_ORG_ID, and VERCEL_PROJECT_ID secrets
+# are configured in GitHub -> Settings -> Secrets and variables -> Actions.
 # =============================================================================
 
 name: Deploy Portfolio to Vercel
 
 on:
-  # Automatically run whenever changes are pushed to the main branch
   push:
     branches:
       - main
-
-  # Allow running this deployment manually from the GitHub Actions tab
   workflow_dispatch:
 
 env:
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
@@ -36,34 +28,38 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Download your repository code onto the GitHub runner
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Vercel serves "index.html" as the home page (/) by default.
-      #    Copy your portfolio file to index.html for the deployment.
-      - name: Prepare index.html for Vercel
-        run: |
-          cp "Muhammad Saleh _ Software Engineer — portfolio.html" index.html
-
-      # 3. Install Node.js so we can install and run the Vercel CLI
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
-      # 4. Install the Vercel CLI globally
+      - name: Validate index.html and inline JavaScript
+        run: |
+          test -f index.html
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("index.html", "utf8");
+            const match = html.match(/<script>([\s\S]*?)<\/script>/);
+            if (!match) throw new Error("Missing inline <script> block in index.html");
+            new Function(match[1]);
+            console.log("index.html and inline JavaScript validated successfully.");
+          '
+
       - name: Install Vercel CLI
+        if: env.VERCEL_TOKEN != '' && env.VERCEL_ORG_ID != '' && env.VERCEL_PROJECT_ID != ''
         run: npm install --global vercel@latest
 
-      # 5. Pull your Vercel project configuration (using your secrets)
       - name: Pull Vercel environment information
-        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+        if: env.VERCEL_TOKEN != '' && env.VERCEL_ORG_ID != '' && env.VERCEL_PROJECT_ID != ''
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
 
-      # 6. Build the static output for Vercel
       - name: Build project artifacts
-        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+        if: env.VERCEL_TOKEN != '' && env.VERCEL_ORG_ID != '' && env.VERCEL_PROJECT_ID != ''
+        run: vercel build --prod --token="$VERCEL_TOKEN"
 
-      # 7. Upload and deploy the built site to Vercel production
       - name: Deploy project artifacts to Vercel
-        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+        if: env.VERCEL_TOKEN != '' && env.VERCEL_ORG_ID != '' && env.VERCEL_PROJECT_ID != ''
+        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
