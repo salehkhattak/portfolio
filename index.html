@@ -1588,6 +1588,78 @@
         }
       }
 
+      /* Project search and experience disclosures */
+      .project-search {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+        margin: 24px 0 12px;
+      }
+      .project-search label { font-weight: 600; font-size: 14px; }
+      .project-search input {
+        font: inherit;
+        color: var(--ink);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 14px;
+        width: min(100%, 300px);
+      }
+      #project-count, #project-empty { color: var(--mut); font-size: 14px; }
+      [hidden] { display: none !important; }
+      .experience-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        scroll-margin-top: 90px;
+      }
+      #toggle-experience {
+        background: transparent;
+        color: var(--m2);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 8px 16px;
+        font-size: 14px;
+      }
+      .experience-item { border-bottom: 1px solid var(--line); }
+      .experience-item summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 10px;
+        cursor: pointer;
+        list-style: none;
+        border-radius: 10px;
+      }
+      .experience-item summary::-webkit-details-marker { display: none; }
+      .experience-item summary:hover { background: var(--soft); }
+      .experience-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; }
+      .experience-title strong { font-size: 19px; }
+      .experience-title span { color: var(--mut); }
+      .experience-title small { flex-basis: 100%; }
+      .disclosure-icon {
+        flex: 0 0 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--soft);
+        color: var(--m2);
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+      }
+      .disclosure-icon::before { content: "+"; }
+      .experience-item[open] .disclosure-icon::before { content: "−"; }
+      .experience-body { padding: 0 10px 18px; }
+      .experience-body p { margin-top: 0; }
+      nav .mid a:hover, nav .mid a:focus-visible { color: var(--m3); }
+      @media (max-width: 560px) {
+        nav .mid { gap: 10px; }
+        nav .mid a { font-size: 12px; }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
@@ -1617,6 +1689,7 @@
       <div class="mid">
         <a href="#about">About</a>
         <a href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
         <a href="#contact">Contact</a>
       </div>
 
@@ -1714,6 +1787,11 @@
           </p>
         </div>
 
+        <div class="project-search">
+          <label for="project-query">Search projects</label>
+          <input id="project-query" type="search" placeholder="Try AWS, AI, or Terraform" autocomplete="off" />
+          <span id="project-count" role="status" aria-live="polite"></span>
+        </div>
         <div
           class="filt rv"
           id="filt"
@@ -1721,6 +1799,7 @@
           aria-label="Filter projects"
         ></div>
         <div class="grid" id="grid"></div>
+        <p id="project-empty" hidden>No projects match your search. Try another keyword or category.</p>
       </section>
 
       <!-- =================================================================
@@ -1812,8 +1891,11 @@
 
         <!-- Full-Width Bottom: Experience Timeline, Skills & Community -->
         <div class="full">
-          <div class="eye rv">EXPERIENCE</div>
-          <div class="tl rv" id="tl"></div>
+          <div id="experience" class="experience-heading">
+            <div class="eye">EXPERIENCE</div>
+            <button type="button" id="toggle-experience" aria-controls="tl">Expand all</button>
+          </div>
+          <div class="tl" id="tl"></div>
 
           <div class="eye rv" style="margin-top: 56px">TECHNICAL EXPOSURE</div>
           <div class="sk rv" id="sk"></div>
@@ -1863,14 +1945,14 @@
           id="sl"
           role="slider"
           tabindex="0"
-          aria-label="Slide to connect"
+          aria-label="Slide to email Muhammad"
           aria-valuemin="0"
           aria-valuemax="100"
           aria-valuenow="0"
         >
           <div class="f" id="sf"></div>
           <div class="lb" id="slb">slide to connect</div>
-          <div class="kn" id="kn" aria-hidden="true">✆</div>
+          <div class="kn" id="kn" aria-hidden="true">✉</div>
         </div>
 
         <a class="em rv" id="mail" href="#"></a>
@@ -1916,7 +1998,7 @@
          Add your email address below to switch links from LinkedIn to mailto.
       ------------------------------------------------------------------- */
       const D = {
-        email: "", // TODO: add your real email (e.g. "you@example.com")
+        email: "salehktk9@gmail.com",
         li: "https://linkedin.com/in/muhammad-saleh-khattak/",
         gh: "https://github.com/salehkhattak"
       };
@@ -2114,16 +2196,35 @@
 
       const chip = (items) => items.map((item) => `<span>${item}</span>`).join("");
 
-      // Render Experience Timeline
+      // Native disclosure controls keep the timeline compact and keyboard accessible.
       $("#tl").innerHTML = EXP.map(
         (e) =>
-          `<div>
-            <h4>${e.r} <span>· ${e.o}</span></h4>
-            <small>${e.m}</small>
-            <p>${e.d}</p>
-            ${e.t ? `<div class="tags">${chip(e.t)}</div>` : ""}
-          </div>`
+          `<details class="experience-item">
+            <summary>
+              <span class="experience-title"><strong>${e.r}</strong><span>${e.o}</span><small>${e.m}</small></span>
+              <span class="disclosure-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="experience-body">
+              <p>${e.d}</p>
+              <div class="tags">${chip(e.t)}</div>
+            </div>
+          </details>`
       ).join("");
+
+      const experienceItems = [...document.querySelectorAll(".experience-item")];
+      const experienceToggle = $("#toggle-experience");
+      function updateExperienceToggle() {
+        const allOpen = experienceItems.every((item) => item.open);
+        experienceToggle.textContent = allOpen ? "Collapse all" : "Expand all";
+        experienceToggle.setAttribute("aria-expanded", String(allOpen));
+      }
+      experienceToggle.addEventListener("click", () => {
+        const open = !experienceItems.every((item) => item.open);
+        experienceItems.forEach((item) => { item.open = open; });
+        updateExperienceToggle();
+      });
+      experienceItems.forEach((item) => item.addEventListener("toggle", updateExperienceToggle));
+      updateExperienceToggle();
 
       // Render Technical Exposure Cards
       $("#sk").innerHTML = Object.entries(SK)
@@ -2602,7 +2703,7 @@
         );
       }
 
-      // Filter Buttons (with FLIP layout animation)
+      // Combine category and text search so visitors can narrow the project list.
       const F = [
         ["All", "*"],
         ["AI & LLMs", "a"],
@@ -2610,55 +2711,41 @@
         ["Platform & MLOps", "m"],
         ["Full Stack", "f"]
       ];
-
-      F.forEach(([label, key], i) => {
+      let selectedCategory = "*";
+      const projectQuery = $("#project-query");
+      function filterProjects() {
+        const query = projectQuery.value.trim().toLowerCase();
+        let visible = 0;
+        [...grid.children].forEach((card, i) => {
+          const project = P[i];
+          const categoryMatches = selectedCategory === "*" || project.k.split(" ").includes(selectedCategory);
+          const searchable = [project.n, project.c, project.d, ...project.t].join(" ").toLowerCase();
+          const matches = categoryMatches && query.split(/\s+/).every((term) => searchable.includes(term));
+          card.hidden = !matches;
+          if (matches) {
+            visible++;
+            card.classList.add("in");
+          }
+        });
+        $("#project-count").textContent = `${visible} of ${P.length} projects`;
+        $("#project-empty").hidden = visible !== 0;
+      }
+      F.forEach(([label, key]) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = label;
-        btn.setAttribute("aria-pressed", i === 0);
-
-        btn.onclick = () => {
-          document
-            .querySelectorAll("#filt button")
-            .forEach((b) => b.setAttribute("aria-pressed", b === btn));
-
-          const cards = [...grid.children];
-          const oldRects = new Map(cards.map((c) => [c, c.getBoundingClientRect()]));
-
-          cards.forEach((c) => {
-            c.hidden = !(key === "*" || c.dataset.k.split(" ").includes(key));
+        btn.setAttribute("aria-pressed", String(key === selectedCategory));
+        btn.addEventListener("click", () => {
+          selectedCategory = key;
+          document.querySelectorAll("#filt button").forEach((button) => {
+            button.setAttribute("aria-pressed", String(button === btn));
           });
-
-          cards.forEach((c) => {
-            if (c.hidden) return;
-            const prev = oldRects.get(c);
-            const next = c.getBoundingClientRect();
-            c.style.transitionDelay = "0ms";
-            c.classList.add("in");
-
-            if (!RM && c.animate) {
-              if (prev && prev.width) {
-                c.animate(
-                  [
-                    { transform: `translate(${prev.left - next.left}px,${prev.top - next.top}px)` },
-                    { transform: "none" }
-                  ],
-                  { duration: 600, easing: "cubic-bezier(.2,.7,.2,1)" }
-                );
-              }
-              c.animate(
-                [
-                  { opacity: 0.3, scale: 0.92 },
-                  { opacity: 1, scale: 1 }
-                ],
-                { duration: 500 }
-              );
-            }
-          });
-        };
-
+          filterProjects();
+        });
         $("#filt").append(btn);
       });
+      projectQuery.addEventListener("input", filterProjects);
+      filterProjects();
 
       /* -------------------------------------------------------------------
          8. INTERACTIVE Q&A CHAT WIDGET
@@ -2819,14 +2906,20 @@
         sliderDone = 1;
         setSlider(1, true);
         kn.classList.add("dn");
-        kn.textContent = "✆";
+        kn.textContent = "✉";
         slb.style.opacity = 1;
         slb.style.animation = "none";
         slb.style.webkitTextFillColor = "#fff";
-        slb.textContent = "Opening a conversation…";
+        slb.textContent = "Opening Gmail…";
 
         beep();
-        setTimeout(openMail, 500);
+        const compose = document.createElement("a");
+        compose.href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(EMAIL);
+        compose.target = "_blank";
+        compose.rel = "noopener noreferrer";
+        document.body.append(compose);
+        compose.click();
+        compose.remove();
 
         // Reset slider after 4 seconds
         setTimeout(() => {
