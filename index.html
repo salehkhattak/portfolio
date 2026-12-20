@@ -1955,7 +1955,7 @@
           <div class="kn" id="kn" aria-hidden="true">✉</div>
         </div>
 
-        <a class="em rv" id="mail" href="#"></a>
+
 
         <div class="soc rv">
           <a
@@ -1972,7 +1972,7 @@
           >
             GitHub ↗
           </a>
-          <button id="copy" type="button">Copy email</button>
+
         </div>
       </section>
     </main>
@@ -1982,7 +1982,7 @@
     ==================================================================== -->
     <footer>
       <span>© 2026 Muhammad Saleh</span>
-      <a id="mailf" href="#"></a>
+
       <span>Building · Learning · Shipping</span>
     </footer>
 
@@ -1995,7 +1995,7 @@
     <script>
       /* -------------------------------------------------------------------
          1. CONTACT CONFIGURATION & HELPERS
-         Add your email address below to switch links from LinkedIn to mailto.
+         Contact destination used by the slide-to-connect control.
       ------------------------------------------------------------------- */
       const D = {
         email: "salehktk9@gmail.com",
@@ -2020,54 +2020,7 @@
         a.remove();
       };
 
-      // Wire up contact links in the chat header, contact section, and footer
-      ["mailc", "mail", "mailf"].forEach((id) => {
-        const el = $("#" + id);
-        el.href = ext;
-        if (!EMAIL) {
-          el.target = "_blank";
-          el.rel = "noopener noreferrer";
-        }
-      });
-
-      $("#mail").textContent = EMAIL || "Message me on LinkedIn";
-      $("#mailf").textContent = EMAIL || "LinkedIn";
-      $("#copy").textContent = EMAIL ? "Copy email" : "Copy LinkedIn";
-
-      // Copy email (or LinkedIn URL) to clipboard with fallback for older browsers
-      $("#copy").onclick = () => {
-        const btn = $("#copy");
-        const originalText = btn.textContent;
-        const valueToCopy = EMAIL || D.li;
-
-        const showStatus = (msg) => {
-          btn.textContent = msg;
-          setTimeout(() => (btn.textContent = originalText), 2200);
-        };
-
-        const fallbackCopy = () => {
-          try {
-            const textarea = document.createElement("textarea");
-            textarea.value = valueToCopy;
-            textarea.style.cssText = "position:fixed;opacity:0";
-            document.body.append(textarea);
-            textarea.select();
-            const ok = document.execCommand("copy");
-            textarea.remove();
-            showStatus(ok ? "Copied ✓" : "Copy: " + valueToCopy);
-          } catch (err) {
-            showStatus("Copy: " + valueToCopy);
-          }
-        };
-
-        if (navigator.clipboard) {
-          navigator.clipboard
-            .writeText(valueToCopy)
-            .then(() => showStatus("Copied ✓"), fallbackCopy);
-        } else {
-          fallbackCopy();
-        }
-      };
+      $("#mailc").href = ext;
 
       /* -------------------------------------------------------------------
          2. EXPERIENCE TIMELINE & TECHNICAL EXPOSURE DATA
